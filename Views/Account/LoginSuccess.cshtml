@@ -1,0 +1,17 @@
+﻿﻿@* Views/Account/LoginSuccess.cshtml *@
+@{
+    ViewData["Title"] = "Login Successful";
+}
+
+<div class="container">
+    <div class="alert alert-success mt-4">
+        <h4 class="alert-heading">Login Successful!</h4>
+        <p>Your form was submitted successfully because all validation rules passed.</p>
+        <hr>
+     
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Book" asp-action="Index" class="btn btn-outline-secondary">Go to controll Panel</a>
+    </div>
+</div>
