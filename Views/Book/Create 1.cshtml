@@ -1,0 +1,50 @@
+﻿@model BookLibrary.Models.Book
+
+@{
+    ViewBag.Title = "Add Book";
+}
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header">
+        <h3>📖 Add New Book</h3>
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Title, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.Title, new { @class = "form-control rounded-3 shadow-sm" })
+                        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Author, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.Author, new { @class = "form-control rounded-3 shadow-sm" })
+                        @Html.ValidationMessageFor(m => m.Author, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.ISBN, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.ISBN, new { @class = "form-control rounded-3 shadow-sm" })
+                        @Html.ValidationMessageFor(m => m.ISBN, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.PublicationYear, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.PublicationYear, new { @class = "form-control rounded-3 shadow-sm", type = "number", min = "1800", max = "2025" })
+                        @Html.ValidationMessageFor(m => m.PublicationYear, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary px-4">➕ Add Book</button>
+            <a href="@Url.Action("Index", "Book")" class="btn btn-secondary ms-2">Cancel</a>
+
+            @Html.HiddenFor(m => m.Id)
+        }
+    </div>
+</div>
