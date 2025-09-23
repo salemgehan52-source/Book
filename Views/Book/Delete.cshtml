@@ -1,0 +1,21 @@
+@model BookLibrary.Models.Book
+
+@{
+    ViewData["Title"] = "حذف كتاب";
+}
+
+<h2>حذف كتاب</h2>
+
+<h3>هل أنت متأكد أنك تريد حذف هذا الكتاب؟</h3>
+<div>
+    <strong>العنوان:</strong> @Model.Title <br />
+    <strong>المؤلف:</strong> @Model.Author <br />
+    <strong>السنة:</strong> @Model.Year <br />
+    <strong>الوصف:</strong> @Model.Description
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">🗑 حذف</button>
+    <a asp-action="Index" class="btn btn-secondary">🔙 رجوع</a>
+</form>

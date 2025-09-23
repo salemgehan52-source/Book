@@ -1,0 +1,393 @@
+{
+  "info": {
+    "name": "BookLibrary \u2013 Backend & External Import (Full)",
+    "_postman_id": "bl-20250917151326",
+    "description": "Backend endpoints for BookLibrary (Razor pages) + External Import via Open Library.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Home",
+      "item": [
+        {
+          "name": "GET / (Home/Index)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/",
+            "description": "Home page."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /Home/Privacy",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Home/Privacy"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "GET /Book",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Book"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /Book/Create",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Book/Create"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /Book/Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/Book/Create",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "Title",
+                  "value": "Test Book",
+                  "type": "text"
+                },
+                {
+                  "key": "Author",
+                  "value": "Test Author",
+                  "type": "text"
+                },
+                {
+                  "key": "Year",
+                  "value": "2024",
+                  "type": "text"
+                },
+                {
+                  "key": "Description",
+                  "value": "Created via Postman",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Creates a new book (Razor form post)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200/302', function () { pm.expect([200,201,302]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /Book/Edit/{id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Book/Edit/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.expect([200,404]).to.include(pm.response.code);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Use an existing ID after creating a book (replace 1 with real ID)."
+        },
+        {
+          "name": "POST /Book/Edit/{id}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/Book/Edit/1",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "Id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "Title",
+                  "value": "Test Book Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "Author",
+                  "value": "Test Author",
+                  "type": "text"
+                },
+                {
+                  "key": "Year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "Description",
+                  "value": "Updated via Postman",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.expect([200,302,404]).to.include(pm.response.code);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Replace ID with a real one."
+        },
+        {
+          "name": "GET /Book/Delete/{id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Book/Delete/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.expect([200,404]).to.include(pm.response.code);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "External Import",
+      "item": [
+        {
+          "name": "GET /Book/SearchExternal?q=harry%20potter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Book/SearchExternal?q=harry%20potter"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /Book/ImportFromExternal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/Book/ImportFromExternal",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "The Hobbit",
+                  "type": "text"
+                },
+                {
+                  "key": "author",
+                  "value": "J. R. R. Tolkien",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "1937",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Imported from Open Library",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.expect([200,302]).to.include(pm.response.code);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "GET /Account/Login",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Account/Login"
+          }
+        },
+        {
+          "name": "POST /Account/Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/Account/Login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "Username",
+                  "value": "admin",
+                  "type": "text"
+                },
+                {
+                  "key": "Password",
+                  "value": "admin123",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /Account/Register",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/Account/Register"
+          }
+        },
+        {
+          "name": "POST /Account/Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/Account/Register",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "Username",
+                  "value": "tester",
+                  "type": "text"
+                },
+                {
+                  "key": "Password",
+                  "value": "P@ssw0rd!",
+                  "type": "text"
+                },
+                {
+                  "key": "ConfirmPassword",
+                  "value": "P@ssw0rd!",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace BookLibrary.Models
 {
@@ -6,17 +6,18 @@ namespace BookLibrary.Models
     {
         public int Id { get; set; }
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "اسم الكتاب مطلوب")]
+        [StringLength(200)]
         public string Title { get; set; }
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "اسم المؤلف مطلوب")]
+        [StringLength(100)]
         public string Author { get; set; }
 
-        [Required, RegularExpression(@"\d{3}-\d{10}", ErrorMessage = "ISBN must be in format 978-XXXXXXXXXX")]
-        public string ISBN { get; set; }
+        [Range(1, 2100, ErrorMessage = "السنة غير صالحة")]
+        public int Year { get; set; }
 
-        [Range(1800, 2025)]
-        public int PublicationYear { get; set; }
+        [StringLength(500)]
+        public string Description { get; set; }
     }
 }
-

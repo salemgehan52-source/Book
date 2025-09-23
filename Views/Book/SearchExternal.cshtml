@@ -1,0 +1,63 @@
+@model BookLibrary.Models.Dtos.OpenLibrarySearchResponse
+@{
+    ViewData["Title"] = "Search External (Open Library)";
+    var q = ViewBag.Query as string ?? "";
+}
+
+<h2>Search External (Open Library)</h2>
+
+<form method="get" asp-action="SearchExternal">
+    <div class="input-group mb-3">
+        <input type="text" name="q" value="@q" class="form-control" placeholder="Search books (e.g., harry potter)" />
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(q) && Model?.Docs != null)
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author(s)</th>
+                <th>Year</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var d in Model.Docs)
+        {
+            var title = d.Title ?? "";
+            var author = (d.AuthorName != null && d.AuthorName.Count > 0) ? d.AuthorName[0] : "";
+            var year = d.FirstPublishYear ?? 0;
+            <tr>
+                <td>@title</td>
+                <td>@author</td>
+                <td>@year</td>
+                <td>
+                    <form method="post" asp-action="ImportFromExternal">
+                        <input type="hidden" name="title" value="@title" />
+                        <input type="hidden" name="author" value="@author" />
+                        <input type="hidden" name="year" value="@year" />
+                        <input type="hidden" name="description" value="Imported from Open Library" />
+                        <button class="btn btn-success btn-sm" type="submit">Import</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else if (!string.IsNullOrWhiteSpace(q))
+{
+    <p>No results found.</p>
+}

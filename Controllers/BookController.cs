@@ -1,74 +1,113 @@
-﻿using BookLibrary.Models;
 using Microsoft.AspNetCore.Mvc;
-using static System.Reflection.Metadata.BlobBuilder;
-
+using BookLibrary.Data;
+using BookLibrary.Models;
+using Microsoft.EntityFrameworkCore;
+using BookLibrary.Services;
+using BookLibrary.Models.Dtos;
 
 namespace BookLibrary.Controllers
 {
     public class BookController : Controller
     {
-        private static List<Book> books = new List<Book>();
-        private static int nextId = 1;
-        public ActionResult Index()
+        private readonly BookLibraryContext _context;
+        private readonly OpenLibraryService _openLibrary;
+
+        public BookController(BookLibraryContext context, OpenLibraryService openLibrary)
         {
+            _context = context;
+            _openLibrary = openLibrary;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var books = await _context.Books.ToListAsync();
             return View(books);
         }
 
-        public ActionResult Create()
+        public IActionResult Create()
         {
-            return View(new Book());
+            return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(Book book)
+        public async Task<IActionResult> Create(Book book)
         {
             if (ModelState.IsValid)
             {
-                book.Id = nextId++;
-                books.Add(book);
-                return RedirectToAction("Index");
+                _context.Add(book);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
             return View(book);
         }
 
-        public ActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var book = books.FirstOrDefault(b => b.Id == id);
+            var book = await _context.Books.FindAsync(id);
             if (book == null) return NotFound();
             return View(book);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(Book updatedBook)
+        public async Task<IActionResult> Edit(int id, Book book)
         {
+            if (id != book.Id) return NotFound();
+
             if (ModelState.IsValid)
             {
-                var book = books.FirstOrDefault(b => b.Id == updatedBook.Id);
-                if (book == null) return NotFound();
-
-                book.Title = updatedBook.Title;
-                book.Author = updatedBook.Author;
-                book.ISBN = updatedBook.ISBN;
-                book.PublicationYear = updatedBook.PublicationYear;
-
-                return RedirectToAction("Index");
+                _context.Update(book);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
-            return View(updatedBook);
+            return View(book);
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            var book = await _context.Books.FindAsync(id);
+            if (book == null) return NotFound();
+
+            _context.Books.Remove(book);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SearchExternal(string q)
+        {
+            ViewBag.Query = q;
+            if (string.IsNullOrWhiteSpace(q))
+            {
+                return View();
+            }
+
+            var result = await _openLibrary.SearchAsync(q);
+            return View(result);
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id)
+        public async Task<IActionResult> ImportFromExternal(string title, string author, int? year, string? description)
         {
-            var book = books.FirstOrDefault(b => b.Id == id);
-            if (book != null)
+            if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(author))
             {
-                books.Remove(book);
+                TempData["Error"] = "Title and Author are required.";
+                return RedirectToAction(nameof(SearchExternal));
             }
-            return RedirectToAction("Index");
+
+            var book = new BookLibrary.Models.Book
+            {
+                Title = title,
+                Author = author,
+                Year = year ?? 0,
+                Description = description ?? ""
+            };
+
+            _context.Books.Add(book);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Book imported successfully.";
+            return RedirectToAction(nameof(Index));
         }
     }
 }
-
